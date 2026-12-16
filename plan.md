@@ -4,10 +4,10 @@ La especificación funcional está en [specs/rentabilidad.md](specs/rentabilidad
 
 ## Archivos
 
-- `rapido.py`: programa interactivo, validación de entradas, cálculo y presentación de resultados.
+- `rentabilidad.py`: programa interactivo, validación de entradas, cálculo y presentación de resultados.
 - `test_rapido.py`: pruebas automatizadas de las funciones de cálculo, formato y validación.
 
-## Funciones y estructuras en `rapido.py`
+## Funciones y estructuras en `rentabilidad.py`
 
 - `DatosPiso`: `dataclass` para agrupar las entradas recogidas por consola.
 - `ResultadoRentabilidad`: `dataclass` para transportar las magnitudes calculadas hacia el formateador.

@@ -8,6 +8,26 @@ Crear un programa interactivo de consola, en español, para uso personal. El pro
 
 Todos los importes se introducen en euros. Los gastos recurrentes se introducen como totales anuales por categoría; los gastos hipotecarios se introducen mediante cuota y número de cuotas.
 
+### Formato de los números
+
+Los importes se escriben en formato español: la coma separa los decimales y el punto, opcional, separa los miles.
+
+| Se escribe | Resultado |
+|---|---|
+| `1200` | 1.200 € |
+| `1.200` | 1.200 € |
+| `1200,50` | 1.200,50 € |
+| `1.200,50` | 1.200,50 € |
+| `160.000` | 160.000 € |
+| `0,5` | 0,50 € |
+| `1200.50` | inválido: el punto no separa decimales |
+| `12.00` | inválido: tras un punto de miles van tres cifras |
+| `1,200.50` | inválido: formato inglés |
+| `1200,505` | inválido: más de dos decimales |
+| `NaN`, `Infinity`, `1e3` | inválido: no es un importe escrito con cifras |
+
+Ante un formato inválido se muestra un ejemplo correcto (`1.200,50`) y se vuelve a pedir el dato.
+
 ### Inversión inicial
 
 El programa pide cada concepto por separado y suma los importes para obtener la inversión total:
@@ -115,4 +135,6 @@ Esperado: ingresos posibles 10.800 €; ingresos estimados 0 €; resultado neto
 - La cuota mensual hipotecaria se mantiene igual durante el año y el usuario introduce el número real de cuotas pagadas.
 - La rentabilidad solicitada se interpreta como rentabilidad neta de caja: descuenta la cuota hipotecaria completa y divide el resultado entre el coste total inicial del piso. Por eso puede ser negativa.
 - Un dato opcional no aplicable se representa con 0; los demás importes requeridos deben ser números no negativos.
+- (Aceptado) Los importes admiten como máximo dos decimales (céntimos).
+- (Aceptado) No se escribe el símbolo `€` ni espacios entre cifras; los espacios al principio y al final se ignoran.
 - La lista de inversión inicial acordada incluye precio, impuestos y gastos de compra, reformas, muebles/equipamiento, broker e inmobiliaria.
