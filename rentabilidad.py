@@ -59,6 +59,11 @@ class ResultadoRentabilidad:
 PATRON_IMPORTE = re.compile(r"(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?", re.ASCII)
 
 
+def nombre_del_dato(mensaje):
+    """Saca el nombre del dato de la pregunta: 'IBI: ' -> 'IBI'."""
+    return mensaje.rstrip(": ")
+
+
 def leer_importe(mensaje):
     """Pide un importe en formato español hasta que sea válido."""
     while True:
@@ -66,9 +71,9 @@ def leer_importe(mensaje):
         if PATRON_IMPORTE.fullmatch(texto):
             return Decimal(texto.replace(".", "").replace(",", "."))
         if texto.startswith("-"):
-            print("El importe no puede ser negativo. Ejemplo: 1.200,50")
+            print(f"{nombre_del_dato(mensaje)}: el importe no puede ser negativo. Ejemplo: 1.200,50")
         else:
-            print("Importe no válido. Escríbelo así: 1.200,50")
+            print(f"{nombre_del_dato(mensaje)}: importe no válido. Escríbelo así: 1.200,50")
 
 
 def leer_entero_en_rango(mensaje, minimo, maximo):
@@ -77,7 +82,7 @@ def leer_entero_en_rango(mensaje, minimo, maximo):
         texto = input(mensaje).strip()
         if re.fullmatch(r"\d+", texto, re.ASCII) and minimo <= int(texto) <= maximo:
             return int(texto)
-        print(f"Escribe un número entero entre {minimo} y {maximo}.")
+        print(f"{nombre_del_dato(mensaje)}: escribe un número entero entre {minimo} y {maximo}.")
 
 
 def pedir_datos():
