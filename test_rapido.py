@@ -99,5 +99,85 @@ class TestPedirDatos(unittest.TestCase):
         self.assertIn("mayor que 0", texto)
 
 
+class TestCalcularRentabilidad(unittest.TestCase):
+    def calcular(self, **cambios):
+        """Un piso con todo a 0, salvo lo que indique cada prueba."""
+        D = Decimal
+        valores = dict.fromkeys([
+            "precio", "impuestos_compra", "reformas", "muebles", "broker",
+            "inmobiliaria", "alquiler_mensual", "seguro_hogar",
+            "seguro_alquiler", "ibi", "comunidad", "mantenimiento", "gestion",
+            "otros_gastos", "cuota_hipoteca",
+        ], D(0))
+        valores.update(meses_vacios=0, cuotas_al_anio=0)
+        for campo, valor in cambios.items():
+            entero = campo in ("meses_vacios", "cuotas_al_anio")
+            valores[campo] = valor if entero else D(valor)
+        return rentabilidad.calcular_rentabilidad(rentabilidad.DatosPiso(**valores))
+
+    def comprobar(self, resultado, **esperados):
+        for campo, esperado in esperados.items():
+            with self.subTest(campo=campo):
+                valor = getattr(resultado, campo).quantize(Decimal("0.01"))
+                self.assertEqual(valor, Decimal(esperado))
+
+    def test_caso_1_positivo_sin_hipoteca(self):
+        r = self.calcular(
+            precio=160000, impuestos_compra=16000, reformas=4000,
+            alquiler_mensual=1200, seguro_hogar=200, seguro_alquiler=250,
+            ibi=600, comunidad=900, mantenimiento=500, gestion=400,
+            otros_gastos=150,
+        )
+        self.comprobar(
+            r, inversion_total="180000", ingresos_posibles="14400",
+            ingresos_estimados="14400", gastos_recurrentes="3000",
+            gastos_totales="3000", resultado_neto_anual="11400",
+            flujo_mensual_medio="950", rentabilidad_porcentaje="6.33",
+        )
+
+    def test_caso_2_mes_vacio_e_hipoteca(self):
+        r = self.calcular(
+            precio=150000, impuestos_compra=15000, reformas=10000,
+            muebles=3000, broker=1500, inmobiliaria=3000,
+            alquiler_mensual=1000, meses_vacios=1, seguro_hogar=200,
+            seguro_alquiler=250, ibi=600, comunidad=900, mantenimiento=500,
+            gestion=600, otros_gastos=100, cuota_hipoteca=700, cuotas_al_anio=12,
+        )
+        self.comprobar(
+            r, inversion_total="182500", ingresos_posibles="12000",
+            ingresos_estimados="11000", gastos_recurrentes="3150",
+            gasto_hipotecario="8400", gastos_totales="11550",
+            resultado_neto_anual="-550", flujo_mensual_medio="-45.83",
+            rentabilidad_porcentaje="-0.30",
+        )
+        self.assertEqual(r.desglose_gastos, {
+            "Seguro de hogar": 200, "Seguro de alquiler": 250, "IBI": 600,
+            "Comunidad": 900, "Mantenimiento": 500, "Gestión": 600,
+            "Otros gastos": 100,
+        })
+
+    def test_caso_3_sin_meses_ocupados(self):
+        r = self.calcular(
+            precio=90000, reformas=10000, alquiler_mensual=900,
+            meses_vacios=12, otros_gastos=1000,
+        )
+        self.comprobar(
+            r, inversion_total="100000", ingresos_posibles="10800",
+            ingresos_estimados="0", resultado_neto_anual="-1000",
+            flujo_mensual_medio="-83.33", rentabilidad_porcentaje="-1",
+        )
+
+    def test_resultado_exactamente_cero(self):
+        r = self.calcular(precio=100000, alquiler_mensual=100, otros_gastos=1200)
+        self.comprobar(
+            r, resultado_neto_anual="0", flujo_mensual_medio="0",
+            rentabilidad_porcentaje="0",
+        )
+
+    def test_inversion_cero_da_un_error_claro(self):
+        with self.assertRaisesRegex(ValueError, "inversión total"):
+            self.calcular(alquiler_mensual=900)
+
+
 if __name__ == "__main__":
     unittest.main()

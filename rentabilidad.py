@@ -131,23 +131,45 @@ def pedir_datos():
     )
 
 
-def calcular_rentabilidad(precio_compra, alquiler_mensual, gastos_anuales=0):
-    """Calcula la rentabilidad neta anual de un piso, en porcentaje.
+def calcular_rentabilidad(datos):
+    """Calcula ingresos, gastos y rentabilidad de un DatosPiso, sin redondear."""
+    inversion_total = (
+        datos.precio + datos.impuestos_compra + datos.reformas
+        + datos.muebles + datos.broker + datos.inmobiliaria
+    )
+    if inversion_total == 0:
+        raise ValueError(
+            "La inversión total es 0 y no se puede calcular la rentabilidad. "
+            "Revisa el precio y los gastos de compra."
+        )
 
-    Args:
-        precio_compra: Precio de compra del piso en euros (mayor que 0).
-        alquiler_mensual: Alquiler mensual en euros.
-        gastos_anuales: Gastos anuales en euros (por ejemplo, comunidad,
-            IBI y mantenimiento). Por defecto, 0.
+    ingresos_posibles = datos.alquiler_mensual * 12
+    ingresos_estimados = datos.alquiler_mensual * (12 - datos.meses_vacios)
 
-    Returns:
-        Rentabilidad neta anual como porcentaje.
-    """
-    if precio_compra <= 0:
-        raise ValueError("El precio de compra debe ser mayor que 0.")
-    if alquiler_mensual < 0 or gastos_anuales < 0:
-        raise ValueError("El alquiler y los gastos no pueden ser negativos.")
+    desglose_gastos = {
+        "Seguro de hogar": datos.seguro_hogar,
+        "Seguro de alquiler": datos.seguro_alquiler,
+        "IBI": datos.ibi,
+        "Comunidad": datos.comunidad,
+        "Mantenimiento": datos.mantenimiento,
+        "Gestión": datos.gestion,
+        "Otros gastos": datos.otros_gastos,
+    }
+    gastos_recurrentes = sum(desglose_gastos.values())
+    gasto_hipotecario = datos.cuota_hipoteca * datos.cuotas_al_anio
+    gastos_totales = gastos_recurrentes + gasto_hipotecario
 
-    ingresos_anuales = alquiler_mensual * 12
-    beneficio_anual = ingresos_anuales - gastos_anuales
-    return beneficio_anual / precio_compra * 100
+    resultado_neto_anual = ingresos_estimados - gastos_totales
+
+    return ResultadoRentabilidad(
+        inversion_total=inversion_total,
+        ingresos_posibles=ingresos_posibles,
+        ingresos_estimados=ingresos_estimados,
+        desglose_gastos=desglose_gastos,
+        gastos_recurrentes=gastos_recurrentes,
+        gasto_hipotecario=gasto_hipotecario,
+        gastos_totales=gastos_totales,
+        resultado_neto_anual=resultado_neto_anual,
+        flujo_mensual_medio=resultado_neto_anual / 12,
+        rentabilidad_porcentaje=resultado_neto_anual / inversion_total * 100,
+    )
