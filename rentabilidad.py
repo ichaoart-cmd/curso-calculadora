@@ -211,3 +211,19 @@ def formatear_resultado(resultado):
         f"{formatear_numero(resultado.rentabilidad_porcentaje)} %",
     ]
     return "\n".join(lineas)
+
+
+def main():
+    """Pregunta los datos, calcula la rentabilidad y muestra el resumen."""
+    datos = pedir_datos()
+    try:
+        resultado = calcular_rentabilidad(datos)
+    except ValueError as error:
+        print(f"Error: {error}")
+        return
+    print()
+    print(formatear_resultado(resultado))
+
+
+if __name__ == "__main__":
+    main()

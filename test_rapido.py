@@ -242,5 +242,30 @@ Rentabilidad neta anual de caja: -0,30 %"""
         self.assertIn("Flujo neto mensual medio: 0,00 €", texto)
 
 
+class TestMain(unittest.TestCase):
+    def ejecutar(self, respuestas):
+        with patch("builtins.input", side_effect=respuestas), \
+             patch("builtins.print") as mensajes:
+            rentabilidad.main()
+        return "\n".join(
+            " ".join(str(a) for a in m.args) for m in mensajes.call_args_list
+        )
+
+    def test_muestra_el_resumen_al_terminar(self):
+        texto = self.ejecutar(TestPedirDatos.RESPUESTAS)
+        self.assertIn("Inversión total inicial: 182.500,00 €", texto)
+        self.assertIn("Flujo neto mensual medio: -45,83 €", texto)
+        self.assertIn("Rentabilidad neta anual de caja: -0,30 %", texto)
+
+    def test_error_al_calcular_se_explica_sin_traceback(self):
+        # pedir_datos() no deja poner precio 0, así que forzamos el error.
+        error = ValueError("La inversión total es 0. Revisa el precio.")
+        with patch("rentabilidad.calcular_rentabilidad", side_effect=error):
+            texto = self.ejecutar(TestPedirDatos.RESPUESTAS)
+        self.assertIn("Error: La inversión total es 0. Revisa el precio.", texto)
+        self.assertNotIn("Traceback", texto)
+        self.assertNotIn("--- Resultado ---", texto)
+
+
 if __name__ == "__main__":
     unittest.main()
