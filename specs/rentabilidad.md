@@ -65,7 +65,7 @@ Mostrar importes y porcentajes redondeados a dos decimales, sin redondear valore
 
 El redondeo es el del colegio: si cae justo en la mitad, se aleja del cero (2,345 → 2,35 y −2,345 → −2,35). Los importes se muestran en formato español (`1.200,50 €`).
 
-**Supuesto:** si un valor negativo se queda en cero al redondear (por ejemplo −0,001), se muestra `0,00`, sin el signo menos.
+(Aceptado) Si un valor negativo se queda en cero al redondear (por ejemplo −0,001), se muestra `0,00`, sin el signo menos.
 
 - Inversión total inicial.
 - Ingresos brutos posibles del año (alquiler mensual × 12).
