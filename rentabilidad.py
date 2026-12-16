@@ -1,6 +1,6 @@
 ﻿import re
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 
 @dataclass
@@ -173,3 +173,41 @@ def calcular_rentabilidad(datos):
         flujo_mensual_medio=resultado_neto_anual / 12,
         rentabilidad_porcentaje=resultado_neto_anual / inversion_total * 100,
     )
+
+
+def formatear_numero(valor):
+    """Convierte Decimal('1200.505') en '1.200,51', redondeando como en el colegio."""
+    redondeado = valor.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    if redondeado == 0:
+        redondeado = abs(redondeado)  # para no mostrar -0,00
+    ingles = f"{redondeado:,.2f}"  # '1,200.51'
+    return ingles.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def formatear_resultado(resultado):
+    """Devuelve el resumen en español, listo para imprimir."""
+    euros = lambda valor: f"{formatear_numero(valor)} €"
+    lineas = [
+        "--- Inversión ---",
+        f"Inversión total inicial: {euros(resultado.inversion_total)}",
+        "",
+        "--- Ingresos anuales ---",
+        f"Ingresos brutos posibles: {euros(resultado.ingresos_posibles)}",
+        f"Ingresos estimados: {euros(resultado.ingresos_estimados)}",
+        "",
+        "--- Gastos anuales ---",
+        f"Gastos recurrentes: {euros(resultado.gastos_recurrentes)}",
+    ]
+    for categoria, importe in resultado.desglose_gastos.items():
+        lineas.append(f"  {categoria}: {euros(importe)}")
+    lineas += [
+        f"Gasto hipotecario: {euros(resultado.gasto_hipotecario)}",
+        f"Gastos totales: {euros(resultado.gastos_totales)}",
+        "",
+        "--- Resultado ---",
+        f"Resultado neto anual antes de impuestos: {euros(resultado.resultado_neto_anual)}",
+        f"Flujo neto mensual medio: {euros(resultado.flujo_mensual_medio)}",
+        "Rentabilidad neta anual de caja: "
+        f"{formatear_numero(resultado.rentabilidad_porcentaje)} %",
+    ]
+    return "\n".join(lineas)

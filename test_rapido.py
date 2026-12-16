@@ -179,5 +179,68 @@ class TestCalcularRentabilidad(unittest.TestCase):
             self.calcular(alquiler_mensual=900)
 
 
+class TestFormatearResultado(unittest.TestCase):
+    def formatear(self, **cambios):
+        D = Decimal
+        valores = dict(
+            inversion_total=D(182500), ingresos_posibles=D(12000),
+            ingresos_estimados=D(11000),
+            desglose_gastos={
+                "Seguro de hogar": D(200), "Seguro de alquiler": D(250),
+                "IBI": D(600), "Comunidad": D(900), "Mantenimiento": D(500),
+                "Gestión": D(600), "Otros gastos": D(100),
+            },
+            gastos_recurrentes=D(3150), gasto_hipotecario=D(8400),
+            gastos_totales=D(11550), resultado_neto_anual=D(-550),
+            flujo_mensual_medio=D(-550) / 12,
+            rentabilidad_porcentaje=D(-550) / D(182500) * 100,
+        )
+        valores.update(cambios)
+        return rentabilidad.formatear_resultado(
+            rentabilidad.ResultadoRentabilidad(**valores)
+        )
+
+    def test_caso_2_completo(self):
+        esperado = """--- Inversión ---
+Inversión total inicial: 182.500,00 €
+
+--- Ingresos anuales ---
+Ingresos brutos posibles: 12.000,00 €
+Ingresos estimados: 11.000,00 €
+
+--- Gastos anuales ---
+Gastos recurrentes: 3.150,00 €
+  Seguro de hogar: 200,00 €
+  Seguro de alquiler: 250,00 €
+  IBI: 600,00 €
+  Comunidad: 900,00 €
+  Mantenimiento: 500,00 €
+  Gestión: 600,00 €
+  Otros gastos: 100,00 €
+Gasto hipotecario: 8.400,00 €
+Gastos totales: 11.550,00 €
+
+--- Resultado ---
+Resultado neto anual antes de impuestos: -550,00 €
+Flujo neto mensual medio: -45,83 €
+Rentabilidad neta anual de caja: -0,30 %"""
+        self.assertEqual(self.formatear(), esperado)
+
+    def test_redondea_como_en_el_colegio(self):
+        casos = {"2.345": "2,35", "2.355": "2,36", "-2.345": "-2,35", "2.344": "2,34"}
+        for exacto, mostrado in casos.items():
+            with self.subTest(exacto=exacto):
+                texto = self.formatear(flujo_mensual_medio=Decimal(exacto))
+                self.assertIn(f"Flujo neto mensual medio: {mostrado} €", texto)
+
+    def test_porcentaje_tambien_redondea_como_en_el_colegio(self):
+        texto = self.formatear(rentabilidad_porcentaje=Decimal("6.325"))
+        self.assertIn("caja: 6,33 %", texto)
+
+    def test_sin_menos_cero(self):
+        texto = self.formatear(flujo_mensual_medio=Decimal("-0.001"))
+        self.assertIn("Flujo neto mensual medio: 0,00 €", texto)
+
+
 if __name__ == "__main__":
     unittest.main()
